@@ -1,0 +1,5 @@
+interface:
+  display_name: "React Review"
+  short_description: "Review a frontend diff against conventions"
+policy:
+  allow_implicit_invocation: false

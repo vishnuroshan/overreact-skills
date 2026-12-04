@@ -1,0 +1,3 @@
+interface:
+  display_name: "Frontend Data"
+  short_description: "Fetching, forms, validation and security"

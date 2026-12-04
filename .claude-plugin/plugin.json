@@ -1,0 +1,31 @@
+{
+  "name": "overreact",
+  "version": "0.1.0",
+  "description": "Overreact: React and TypeScript skills so your code doesn't. Components, types, Next.js boundaries, data and security, accessibility, testing, review and project setup.",
+  "author": {
+    "name": "Vishnu Roshan",
+    "url": "https://github.com/vishnuroshan"
+  },
+  "repository": "https://github.com/vishnuroshan/overreact-skills",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "typescript",
+    "nextjs",
+    "frontend",
+    "testing",
+    "accessibility",
+    "code-review"
+  ],
+  "skills": [
+    "./skills/react-components",
+    "./skills/typescript-modeling",
+    "./skills/nextjs-boundaries",
+    "./skills/frontend-data",
+    "./skills/accessible-ui",
+    "./skills/frontend-testing",
+    "./skills/react-review",
+    "./skills/setup-react-project"
+  ],
+  "homepage": "https://github.com/vishnuroshan/overreact-skills"
+}

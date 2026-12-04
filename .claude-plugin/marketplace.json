@@ -1,0 +1,22 @@
+{
+  "name": "vishnuroshan",
+  "description": "Overreact: React and TypeScript skills for coding agents.",
+  "owner": {
+    "name": "Vishnu Roshan",
+    "url": "https://github.com/vishnuroshan"
+  },
+  "plugins": [
+    {
+      "name": "overreact",
+      "source": "./",
+      "description": "React and TypeScript skills for clean, readable, less error-prone frontend code. So your code doesn't overreact.",
+      "category": "development",
+      "keywords": [
+        "react",
+        "typescript",
+        "nextjs",
+        "frontend"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup React Project"
+  short_description: "Align tooling and CLAUDE.md"
+policy:
+  allow_implicit_invocation: false

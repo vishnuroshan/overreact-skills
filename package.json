@@ -1,0 +1,52 @@
+{
+  "name": "overreact-skills",
+  "version": "0.1.0",
+  "description": "Overreact: React and TypeScript skills for Claude Code, Codex, Gemini CLI and Antigravity. So your code doesn't.",
+  "keywords": [
+    "react",
+    "typescript",
+    "nextjs",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "antigravity",
+    "skills",
+    "ai"
+  ],
+  "homepage": "https://github.com/vishnuroshan/overreact-skills#readme",
+  "bugs": {
+    "url": "https://github.com/vishnuroshan/overreact-skills/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vishnuroshan/overreact-skills.git"
+  },
+  "license": "MIT",
+  "author": "Vishnu Roshan (https://github.com/vishnuroshan)",
+  "type": "module",
+  "bin": {
+    "overreact-skills": "cli/overreact-skills.mjs"
+  },
+  "files": [
+    "cli",
+    "lib",
+    "skills",
+    ".claude-plugin",
+    "gemini-extension.json"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check-skills.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"lib/**\" --test-coverage-include=\"scripts/**\" test/*.test.mjs",
+    "prepublishOnly": "npm run check && npm test",
+    "version": "node scripts/sync-version.mjs && git add .claude-plugin/plugin.json gemini-extension.json"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "yaml": "^2.8.1"
+  }
+}
