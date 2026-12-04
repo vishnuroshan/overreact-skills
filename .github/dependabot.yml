@@ -1,0 +1,28 @@
+version: 2
+
+# Weekly, grouped into one pull request per ecosystem. The cooldown waits 7 days after a release
+# before proposing it, so a compromised or broken version is usually caught and pulled first.
+# Security updates ignore the cooldown and the schedule.
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      dev-dependencies:
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - '*'

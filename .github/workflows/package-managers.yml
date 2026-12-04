@@ -1,0 +1,91 @@
+name: Package managers
+
+# Packs the package once per runner and installs it with npm, pnpm, Yarn and Bun the way the
+# README tells users to (npx, pnpm dlx, yarn dlx, bunx), then checks every skill landed in both
+# skill folders. Catches what unit tests can't: a missing `files` entry, a bad bin path, or a
+# package manager that runs the CLI differently (Yarn PnP, Bun's runtime).
+#
+# Windows is left out: dlx with a local tarball path is unreliable there across managers, and
+# the packed CLI is already exercised on Windows by test/package.test.mjs in the Check workflow.
+
+on:
+  pull_request:
+    paths:
+      - 'cli/**'
+      - 'lib/**'
+      - 'skills/**'
+      - 'package.json'
+      - '.github/workflows/package-managers.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'cli/**'
+      - 'lib/**'
+      - 'skills/**'
+      - 'package.json'
+      - '.github/workflows/package-managers.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install:
+    name: ${{ matrix.pm }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        pm: [npm, pnpm, yarn, bun]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Pack
+        shell: bash
+        run: |
+          pack_dir="$RUNNER_TEMP/pack"
+          mkdir -p "$pack_dir"
+          file=$(npm pack --json --pack-destination "$pack_dir" | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8"))[0].filename)')
+          echo "TGZ=$pack_dir/$file" >> "$GITHUB_ENV"
+
+      - name: Install with ${{ matrix.pm }}
+        shell: bash
+        env:
+          PM: ${{ matrix.pm }}
+        run: |
+          project="$RUNNER_TEMP/project"
+          mkdir -p "$project"
+          cd "$project"
+          case "$PM" in
+            npm)  npx --yes --package "$TGZ" overreact-skills ;;
+            pnpm) npx --yes --package pnpm@latest pnpm dlx "file:$TGZ" ;;
+            yarn) npx --yes --package @yarnpkg/cli-dist@latest yarn dlx -p "overreact-skills@file:$TGZ" overreact-skills ;;
+            bun)  npx --yes --package bun@latest bunx --package "$TGZ" overreact-skills ;;
+            *)    echo "Unknown package manager: $PM"; exit 1 ;;
+          esac
+
+      # Byte-for-byte against the repo, ignoring the marker file the installer adds to each skill.
+      - name: Every skill installed in both folders
+        shell: bash
+        run: |
+          status=0
+          for folder in .claude/skills .agents/skills; do
+            if ! diff -r -x .installed-by-overreact-skills skills "$RUNNER_TEMP/project/$folder"; then
+              echo "::error::$folder does not match skills/"
+              status=1
+            fi
+          done
+          exit $status

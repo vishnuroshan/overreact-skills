@@ -1,0 +1,44 @@
+name: Release
+
+# Publishes to npm when a version tag is pushed: `npm version patch && git push --follow-tags`.
+# Setup once: on npmjs.com, add this repository as a trusted publisher for the package
+# (Settings > Trusted publishing > GitHub Actions, workflow file release.yml).
+# Until then, publish the first version by hand with `npm publish`.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No dependency cache here: a release should never build from a cache another run could have written.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5.1 or later, newer than some Node releases bundle.
+      - run: npm install -g npm@latest # zizmor: ignore[adhoc-packages]
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - name: Tag matches package version
+        run: test "${GITHUB_REF_NAME}" = "v$(node -p "require('./package.json').version")"
+      - run: npm publish --provenance --access public

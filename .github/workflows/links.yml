@@ -1,0 +1,67 @@
+name: Links
+
+# Checks every link in the repo's Markdown (README, CONTRIBUTING, skills) weekly, and on pull
+# requests that change Markdown. Links rot without anyone touching the repo, so the scheduled run
+# opens (or comments on) an issue when it finds dead ones. On pull requests it only reports.
+
+on:
+  schedule:
+    - cron: '43 6 * * 1' # Mondays 06:43 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '**/*.md'
+      - '.github/workflows/links.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  links:
+    name: Markdown links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write # open or comment on an issue when the scheduled run fails
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # example.com and placeholder.invalid appear in code examples, not as links to follow.
+      - name: Check links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --exclude-loopback
+            --exclude 'example\.com'
+            --exclude 'placeholder\.invalid'
+            './**/*.md'
+          output: ${{ runner.temp }}/lychee.md
+          token: ${{ github.token }}
+
+      - name: Open or update issue
+        if: failure() && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Broken links in Markdown'
+          {
+            echo "The weekly link check failed: $RUN_URL"
+            echo
+            cat "$RUNNER_TEMP/lychee.md"
+          } > "$RUNNER_TEMP/body.md"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi

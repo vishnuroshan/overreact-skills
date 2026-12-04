@@ -1,0 +1,68 @@
+name: Template drift
+
+# Installs the latest ESLint, typescript-eslint, Next.js and friends, applies the setup-react-project
+# templates, and checks they still load and still catch what the skill promises.
+# Upstream releases break configs without anyone touching this repo, so this runs weekly and opens
+# (or comments on) an issue when it fails. On pull requests it only reports.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # Mondays 06:17 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'skills/setup-react-project/assets/**'
+      - 'scripts/check-templates.mjs'
+      - '.github/workflows/templates.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: Templates against latest releases
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write # open or comment on an issue when the scheduled run fails
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Check templates
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/check-templates.mjs 2>&1 | tee "$RUNNER_TEMP/templates.log"
+
+      - name: Open or update issue
+        if: failure() && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Templates no longer work with the latest upstream releases'
+          {
+            echo "The weekly template check failed: $RUN_URL"
+            echo
+            echo '```'
+            tail -n 60 "$RUNNER_TEMP/templates.log"
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
