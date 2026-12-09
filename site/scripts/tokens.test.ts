@@ -16,22 +16,16 @@ describe('contrastRatio', () => {
 })
 
 describe('readTokens', () => {
-  test('reads both schemes, and dark keeps a light value it does not override', () => {
+  test('reads the colours declared on the root, in lower case', () => {
     const css = `
 :root {
+  color-scheme: light;
   --paper: #FFFFFF;
   --ink: #111111;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #000000;
-  }
-}`
+.other { --paper: #000000; }`
 
-    expect(readTokens(css)).toEqual({
-      light: { paper: '#ffffff', ink: '#111111' },
-      dark: { paper: '#000000', ink: '#111111' },
-    })
+    expect(readTokens(css)).toEqual({ paper: '#ffffff', ink: '#111111' })
   })
 
   test('fails loudly when the stylesheet has no tokens', () => {
@@ -39,8 +33,9 @@ describe('readTokens', () => {
   })
 })
 
-describe.each(['light', 'dark'] as const)('%s colours', (scheme) => {
-  const tokens = readTokens(readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8'))[scheme]
+describe('colours', () => {
+  const stylesheet = readFileSync(join(import.meta.dirname, '../src/styles.css'), 'utf8')
+  const tokens = readTokens(stylesheet)
   const ratio = (foreground: string, background: string): number => {
     const first = tokens[foreground]
     const second = tokens[background]
@@ -59,11 +54,16 @@ describe.each(['light', 'dark'] as const)('%s colours', (scheme) => {
     expect(ratio(foreground, background)).toBeGreaterThanOrEqual(4.5)
   })
 
-  // WCAG AA for large text (the wordmark mid-stretch) and for graphics (the squiggles).
+  // WCAG AA for large text (the wordmark's hovered letter) and for graphics (the squiggles).
   test.each([
     ['hot', 'paper'],
     ['hot', 'well'],
   ])('%s on %s reaches 3:1', (foreground, background) => {
     expect(ratio(foreground, background)).toBeGreaterThanOrEqual(3)
+  })
+
+  test('are one light theme that does not follow the system dark mode', () => {
+    expect(stylesheet).toContain('color-scheme: light;')
+    expect(stylesheet).not.toContain('prefers-color-scheme')
   })
 })

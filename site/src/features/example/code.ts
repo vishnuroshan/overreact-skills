@@ -7,7 +7,7 @@ export interface CodeLine {
 export const CODE_BEFORE: readonly CodeLine[] = [
   { text: 'function Welcome({ user }: WelcomeProps) {' },
   { text: '  try {', isOverreaction: true },
-  { text: "    const name = user?.profile?.name ?? 'Guest'", isOverreaction: true },
+  { text: "    const name = user?.name ?? 'Guest'", isOverreaction: true },
   { text: '    return <h1>Hello, {name}</h1>' },
   { text: '  } catch (error) {', isOverreaction: true },
   { text: '    console.error(error)', isOverreaction: true },
@@ -18,6 +18,6 @@ export const CODE_BEFORE: readonly CodeLine[] = [
 
 export const CODE_AFTER: readonly CodeLine[] = [
   { text: 'function Welcome({ user }: WelcomeProps) {' },
-  { text: '  return <h1>Hello, {user.profile.name}</h1>' },
+  { text: '  return <h1>Hello, {user.name}</h1>' },
   { text: '}' },
 ]

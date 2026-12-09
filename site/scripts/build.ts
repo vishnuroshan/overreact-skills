@@ -129,9 +129,8 @@ function document(page: RenderedPage, css: string, script: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="${tokens.light.paper}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="${tokens.dark.paper}" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="${tokens.paper}">
 <link rel="canonical" href="${url}">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">

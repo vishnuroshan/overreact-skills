@@ -28,7 +28,7 @@ function CodeFigure({ caption, lines, note }: CodeFigureProps) {
   return (
     <figure>
       <figcaption className="font-semibold">{caption}</figcaption>
-      <pre className="mt-3 rounded-md bg-well px-5 py-4 font-mono text-[0.8rem] leading-[1.75] whitespace-pre-wrap sm:text-sm">
+      <pre className="mt-3 rounded-md bg-well px-5 py-4 font-mono text-[0.75rem] leading-[1.75] whitespace-pre-wrap sm:text-sm">
         <code>
           {lines.map((line, index) => (
             // The lines are fixed, so their position is a stable key.

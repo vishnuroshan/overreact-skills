@@ -21,8 +21,7 @@ export function Hero() {
         <p className="mx-auto max-w-[22ch] text-xl font-semibold text-balance sm:text-2xl lg:text-3xl">
           {t('hero.tagline')}
         </p>
-        <p className="mx-auto mt-8 max-w-[44ch] text-lg leading-[1.55] text-pretty">{t('hero.outcomes')}</p>
-        <p className="mx-auto mt-5 max-w-[62ch] text-pretty">{t('hero.description')}</p>
+        <p className="mx-auto mt-8 max-w-[62ch] text-pretty">{t('hero.description')}</p>
       </div>
     </header>
   )

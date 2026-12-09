@@ -20,7 +20,7 @@ describe('Example', () => {
 
     expect(marked).toEqual([
       'try {',
-      "const name = user?.profile?.name ?? 'Guest'",
+      "const name = user?.name ?? 'Guest'",
       '} catch (error) {',
       'console.error(error)',
       'return null',
@@ -35,8 +35,6 @@ describe('Example', () => {
 
     expect(within(after).queryByRole('mark')).not.toBeInTheDocument()
     expect(within(after).getByRole('code')).toHaveTextContent(/^function Welcome/)
-    expect(within(after).getByRole('code').textContent).toContain(
-      '\n  return <h1>Hello, {user.profile.name}</h1>\n',
-    )
+    expect(within(after).getByRole('code').textContent).toContain('\n  return <h1>Hello, {user.name}</h1>\n')
   })
 })

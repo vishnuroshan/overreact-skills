@@ -12,19 +12,19 @@ That gives every visual choice a test: **does it show calm, or does it show an o
 
 The page is printed in two inks, like a two-colour risograph.
 
-| Token   | Light     | Dark      | Used for                               |
-| ------- | --------- | --------- | -------------------------------------- |
-| `paper` | `#ffffff` | `#0d1a75` | The page                               |
-| `ink`   | `#1c2fc2` | `#f1f3ff` | Everything calm: text, rules, controls |
-| `muted` | `#5562c9` | `#b4bcf2` | Secondary text                         |
-| `well`  | `#eef0fb` | `#17288f` | The ground behind code                 |
-| `hot`   | `#f03a12` | `#ff5a2e` | An overreaction, and nothing else      |
+| Token   | Value     | Used for                               |
+| ------- | --------- | -------------------------------------- |
+| `paper` | `#ffffff` | The page                               |
+| `ink`   | `#1c2fc2` | Everything calm: text, rules, controls |
+| `muted` | `#5562c9` | Secondary text                         |
+| `well`  | `#eef0fb` | The ground behind code                 |
+| `hot`   | `#f03a12` | An overreaction, and nothing else      |
 
 - **Blue is the ink, not an accent.** All text is blue, so links are marked by their underline, never by colour.
 - **Hot means overreaction.** It appears on the wordmark's letters while they are pointed at, and as the squiggle an editor draws under a problem, under the lines the code example removes. Using hot for anything else (a button, a badge, a focus ring) breaks its meaning.
-- **Dark mode swaps the inks.** Paper becomes the blue and text becomes the pale. It does not go black.
+- **One theme.** The page is light for everyone. It does not follow the system's dark mode.
 
-The values live in `src/styles.css`. `scripts/tokens.test.ts` checks every text pair at 4.5:1 and hot at 3:1, in both schemes.
+The values live in `src/styles.css`. `scripts/tokens.test.ts` checks every text pair at 4.5:1 and hot at 3:1.
 
 ## Type
 
@@ -65,7 +65,7 @@ Each of these is common enough to make a page look like every other page. None i
 | ---------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Purple or indigo gradients, glows, soft shadows            | Two flat inks                                                               |
 | Cream paper with a serif and a terracotta accent           | White paper, blue ink                                                       |
-| Near-black with one neon accent                            | Dark mode is the blue                                                       |
+| Near-black with one neon accent                            | One light theme                                                             |
 | A grid of rounded cards with icons                         | Term and description lists                                                  |
 | Small all-caps labels above headings                       | The heading alone, in the side column                                       |
 | Numbered markers (01, 02, 03) on things that are not steps | Numbers only where the content is numbered: the guidelines' sections        |
@@ -77,7 +77,7 @@ Each of these is common enough to make a page look like every other page. None i
 
 ## Icons and social card
 
-The icon is the wordmark's O, drawn at the font's widest, in hot on the dark-mode blue. `public/favicon.svg` is the source. `favicon.ico` (16, 32 and 48 pixels) and `apple-touch-icon.png` are exports of it, and `og.png` is the 1200 by 630 card that link previews show.
+The icon is the wordmark's O, drawn at the font's widest, in a bright red-orange (`#ff5a2e`) on deep blue (`#0d1a75`): the page's two inks, deepened so the mark reads at 16 pixels. `public/favicon.svg` is the source. `favicon.ico` (16, 32 and 48 pixels) and `apple-touch-icon.png` are exports of it, and `og.png` is the 1200 by 630 card that link previews show.
 
 ## Before changing the design
 

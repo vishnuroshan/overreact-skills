@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The Overreact landing page: React rendered to static HTML at build time.",
   "engines": {
-    "node": ">=22.18"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "build": "node scripts/build.ts",

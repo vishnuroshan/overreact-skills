@@ -1,19 +1,11 @@
-export type ColorScheme = 'light' | 'dark'
 export type Tokens = Record<string, string>
 
-const DARK_BLOCK = /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/
-const LIGHT_BLOCK = /^:root\s*\{([^}]*)\}/m
+const ROOT_BLOCK = /^:root\s*\{([^}]*)\}/m
 const HEX_TOKEN = /--([\w-]+):\s*(#[0-9a-f]{6})\b/gi
 
 /** Reads the colour tokens from the stylesheet, which is their single source of truth. */
-export function readTokens(css: string): Record<ColorScheme, Tokens> {
-  const light = parseBlock(css.match(LIGHT_BLOCK)?.[1])
-  const dark = parseBlock(css.match(DARK_BLOCK)?.[1])
-  // Dark mode overrides the light values, so a token it leaves out keeps its light value.
-  return { light, dark: { ...light, ...dark } }
-}
-
-function parseBlock(block: string | undefined): Tokens {
+export function readTokens(css: string): Tokens {
+  const block = css.match(ROOT_BLOCK)?.[1]
   if (!block) throw new Error('Colour tokens not found in the stylesheet')
 
   const tokens: Tokens = {}

@@ -12,25 +12,16 @@
 /*
  * Two inks. Blue is everything calm: text, rules, controls. Hot marks an overreaction and nothing
  * else: the wordmark's letter under the pointer and the squiggles under code that does too much.
- * Dark mode swaps ink and paper instead of going black. Contrast is tested in scripts/tokens.test.ts.
+ * One theme: the page is light for everyone and does not follow the system's dark mode.
+ * Contrast is tested in scripts/tokens.test.ts.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --paper: #ffffff;
   --well: #eef0fb;
   --ink: #1c2fc2;
   --muted: #5562c9;
   --hot: #f03a12;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0d1a75;
-    --well: #17288f;
-    --ink: #f1f3ff;
-    --muted: #b4bcf2;
-    --hot: #ff5a2e;
-  }
 }
 
 @theme inline {

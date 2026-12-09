@@ -11,7 +11,6 @@
   },
   "hero": {
     "tagline": "Good React judgement, for coding agents that tend to overreact.",
-    "outcomes": "Less code. Fewer surprises. Easier to change.",
     "description": "Overreact is a set of skills for Claude Code, Codex, Gemini CLI and Antigravity, drawn from nine years of building with React, that keeps your agent's code plain, readable and hard to break."
   },
   "install": {

@@ -9,7 +9,7 @@ The landing page and guidelines page for Overreact: two static HTML files, for d
 - react-i18next for every string a visitor sees (`src/locales/en.json`).
 - react-markdown for the guidelines page.
 - Vitest, React Testing Library, user-event and axe-core for tests.
-- Node.js 22.18 or later: `scripts/build.ts` is TypeScript that Node runs directly.
+- Node.js 24.15 or later (or 22.22.2 or later on the 22 line). `scripts/build.ts` is TypeScript that Node runs directly, and jsdom and size-limit need these versions; older ones install with `EBADENGINE` warnings.
 
 ## Commands
 
