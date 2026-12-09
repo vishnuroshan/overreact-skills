@@ -2,6 +2,8 @@
 
 **React and TypeScript skills for coding agents. So your code doesn't overreact.**
 
+**Website:** [vishnuroshan.github.io/overreact-skills](https://vishnuroshan.github.io/overreact-skills/)
+
 Agent skills for React and TypeScript code that is clean, easy to maintain, readable, and less prone to errors. They follow the open [Agent Skills](https://agentskills.io) format, so they work in Claude Code, Codex, Gemini CLI, Antigravity and other agents that read `SKILL.md`.
 
 Each skill is short, says why its rules matter, and leaves to your linter and `tsconfig` what tools already check. Your project's own `CLAUDE.md` always wins over the skills.
