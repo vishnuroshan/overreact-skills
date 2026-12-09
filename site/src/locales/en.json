@@ -51,11 +51,11 @@
   },
   "example": {
     "heading": "One rule, before and after",
-    "intro": "From frontend-data: check data once, where it enters the app, give it a type, and let the rest of the code trust that type.",
+    "intro": "From react-components: React Compiler memoizes for you. Write plain values and functions, and keep useMemo, useCallback and memo for a problem you have measured or a value an effect depends on.",
     "before": "What agents often write",
     "after": "What Overreact asks for",
-    "outcome": "The type says the name is there. If the data can be wrong, it is checked once, where it comes in.",
-    "flagged": "Underlined: guards against things the type already rules out, and a catch that would hide the bug if one ever happened."
+    "outcome": "React Compiler does the caching, so the code only says what it does.",
+    "flagged": "Underlined: caching by hand, with two dependency lists to keep right, around work that was cheap to begin with."
   },
   "guidelines": {
     "heading": "The full guidelines",

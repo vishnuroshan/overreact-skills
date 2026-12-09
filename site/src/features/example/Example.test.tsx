@@ -11,7 +11,7 @@ function figureCaptioned(caption: string): HTMLElement {
 }
 
 describe('Example', () => {
-  test('marks the guards and the catch in the "before" code as the overreaction', () => {
+  test('marks the hand-written caching in the "before" code as the overreaction', () => {
     renderWithProviders(<Example />)
 
     const marked = within(figureCaptioned('What agents often write'))
@@ -19,12 +19,14 @@ describe('Example', () => {
       .map((mark) => mark.textContent)
 
     expect(marked).toEqual([
-      'try {',
-      "const name = user?.name ?? 'Guest'",
-      '} catch (error) {',
-      'console.error(error)',
-      'return null',
-      '}',
+      'const total = useMemo(',
+      '() => sumPrices(items),',
+      '[items],',
+      ')',
+      'const remove = useCallback(',
+      '(id: string) => removeItem(id),',
+      '[],',
+      ')',
     ])
   })
 
@@ -32,9 +34,17 @@ describe('Example', () => {
     renderWithProviders(<Example />)
 
     const after = figureCaptioned('What Overreact asks for')
+    const code = within(after).getByRole('code')
 
     expect(within(after).queryByRole('mark')).not.toBeInTheDocument()
-    expect(within(after).getByRole('code')).toHaveTextContent(/^function Welcome/)
-    expect(within(after).getByRole('code').textContent).toContain('\n  return <h1>Hello, {user.name}</h1>\n')
+    expect(code).toHaveTextContent(/^function Cart/)
+    expect(code.textContent).toContain('\n      total={sumPrices(items)}\n')
+    expect(code.textContent).not.toMatch(/useMemo|useCallback|memo\(/)
+  })
+
+  test('cites the skill the rule comes from', () => {
+    renderWithProviders(<Example />)
+
+    expect(screen.getByText(/^From react-components: React Compiler memoizes for you\./)).toBeInTheDocument()
   })
 })
