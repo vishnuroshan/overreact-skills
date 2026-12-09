@@ -51,7 +51,7 @@ All workflows run on GitHub's standard runners, which are free for public reposi
 | `package-managers.yml` | Pull requests and pushes that touch `cli/`, `lib/`, `skills/` or `package.json` | Packs the package and installs it with npm, pnpm, Yarn and Bun on Linux and macOS, as the README says to, then compares both skill folders with `skills/` byte for byte. |
 | `templates.yml` | Weekly, and pull requests that touch the templates | `scripts/check-templates.mjs`. A failed scheduled run opens an issue, or comments on the open one. |
 | `links.yml` | Weekly, and pull requests that touch Markdown | Checks every Markdown link with lychee. A failed scheduled run opens an issue, or comments on the open one. |
-| `release.yml` | `v*` tags | Checks, tests and publishes to npm with provenance. |
+| `release.yml` | `v*` tags | Checks, tests and publishes to npm with provenance. A version already on npm is checked but not published again. |
 | `github-release.yml` | `v*` tags | Creates a GitHub release with notes generated from merged pull requests. Tags with a hyphen become pre-releases. |
 
 Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates weekly, one grouped pull request per ecosystem, once a release is at least 7 days old.
@@ -65,7 +65,7 @@ GitHub pauses scheduled workflows after 60 days without repository activity. Re-
 1. `npm version patch` (or `minor`, `major`). This bumps `package.json`, copies the version into both manifests, commits and tags.
 2. `git push --follow-tags`. The release workflow checks, tests and publishes to npm, and a GitHub release with generated notes is created for the tag.
 
-The first release is published by hand with `npm publish` from a logged-in machine, because npm's trusted publishing can only be set up for a package that exists. After that, add the repository as a trusted publisher on npmjs.com (package settings, Trusted publishing, GitHub Actions, workflow `release.yml`), and every tagged release publishes itself.
+The first release is published by hand with `npm publish` from a logged-in machine, because npm's trusted publishing can only be set up for a package that exists. After that, add the repository as a trusted publisher on npmjs.com (package settings, Trusted publishing, GitHub Actions, workflow `release.yml`), and every tagged release publishes itself. Push the tag of a version you published by hand too (`git tag v0.1.0 && git push origin v0.1.0`): the release workflow sees it is already on npm and skips publishing, and the tag still gets its GitHub release.
 
 The Claude Code and Codex plugins, the Gemini CLI extension and the skills installer read from the GitHub repo, so they pick up a release as soon as it is pushed.
 
