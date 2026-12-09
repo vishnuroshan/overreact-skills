@@ -3,6 +3,7 @@ name: Check
 # Runs on every pull request and every push to main.
 # Repo checks: skill invariants and the Claude Code plugin validator.
 # Tests: the full suite on Linux, macOS and Windows, across the Node versions the package supports.
+# Site: lint, types, formatting, tests, build and size budget of the landing page in site/.
 
 on:
   pull_request:
@@ -31,6 +32,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Skill invariants
         run: npm run check
@@ -60,5 +62,31 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm test
+
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - name: Size budget
+        run: npm run size
