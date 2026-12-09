@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Landing page (HTML with its CSS and script inlined)",
+    "path": "dist/index.html",
+    "gzip": true,
+    "limit": "26 kB"
+  },
+  {
+    "name": "Guidelines page (HTML with its CSS and script inlined)",
+    "path": "dist/guidelines.html",
+    "gzip": true,
+    "limit": "40 kB"
+  },
+  {
+    "name": "Display font",
+    "path": "dist/fonts/anybody.woff2",
+    "brotli": false,
+    "limit": "10 kB"
+  }
+]

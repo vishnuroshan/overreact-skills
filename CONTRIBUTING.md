@@ -41,20 +41,32 @@ When you change something, the test goes where its behaviour lives:
 
 `node scripts/check-templates.mjs` installs the latest ESLint, typescript-eslint, Next.js and friends into temporary projects, applies the `setup-react-project` templates, and checks that they load, stay quiet on good code and still report each promised rule on bad code. It needs the network and takes about a minute, so it isn't part of `npm test`. Run it after changing a template.
 
+## The site
+
+`site/` holds the landing page and the guidelines page: React rendered to two static HTML files at build time, with its own `package.json`, so the npm package and its dev dependencies stay as they are. It reads the skills and `GUIDELINES.md` from this repo, and its tests fail when a skill is added, removed or renamed without the page following. `site/CLAUDE.md` has the commands and layout; `site/DESIGN.md` has the design rules.
+
+```bash
+cd site
+npm ci
+npm test
+npm run build   # writes site/dist
+```
+
 ## CI
 
-All workflows run on GitHub's standard runners, which are free for public repositories, and need no secrets or settings except npm trusted publishing for `release.yml`.
+All workflows run on GitHub's standard runners, which are free for public repositories, and need no secrets. Two need a setting each: npm trusted publishing for `release.yml`, and Pages set to deploy from GitHub Actions for `pages.yml` (Settings, Pages, Source).
 
 | Workflow | Runs on | Does |
 | --- | --- | --- |
-| `check.yml` | Pull requests, pushes to `main` | `npm run check` and `claude plugin validate . --strict` (latest Claude Code), then `npm test` on Linux, macOS and Windows with Node 22 and 24, plus Node 20 on Linux. |
+| `check.yml` | Pull requests, pushes to `main` | `npm run check` and `claude plugin validate . --strict` (latest Claude Code), then `npm test` on Linux, macOS and Windows with Node 22 and 24, plus Node 20 on Linux. For the site: lint, typecheck, formatting, tests, build and size budget. |
 | `package-managers.yml` | Pull requests and pushes that touch `cli/`, `lib/`, `skills/` or `package.json` | Packs the package and installs it with npm, pnpm, Yarn and Bun on Linux and macOS, as the README says to, then compares both skill folders with `skills/` byte for byte. |
 | `templates.yml` | Weekly, and pull requests that touch the templates | `scripts/check-templates.mjs`. A failed scheduled run opens an issue, or comments on the open one. |
 | `links.yml` | Weekly, and pull requests that touch Markdown | Checks every Markdown link with lychee. A failed scheduled run opens an issue, or comments on the open one. |
+| `pages.yml` | Pushes to `main` that touch `site/`, `skills/` or `GUIDELINES.md` | Tests and builds the site, then deploys it to GitHub Pages. |
 | `release.yml` | `v*` tags | Checks, tests and publishes to npm with provenance. A version already on npm is checked but not published again. |
 | `github-release.yml` | `v*` tags | Creates a GitHub release with notes generated from merged pull requests. Tags with a hyphen become pre-releases. |
 
-Dependabot (`.github/dependabot.yml`) proposes npm and GitHub Actions updates weekly, one grouped pull request per ecosystem, once a release is at least 7 days old.
+Dependabot (`.github/dependabot.yml`) proposes npm updates (for the package and for the site) and GitHub Actions updates weekly, one grouped pull request each, once a release is at least 7 days old.
 
 Actions are pinned to full commit SHAs with the version in a comment, checkouts don't keep the token (`persist-credentials: false`), and each job gets only the permissions it uses. Keep it that way in new workflows; Dependabot updates the pins. To check a workflow change locally, run [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh) (`zizmor --persona=auditor .github/`).
 

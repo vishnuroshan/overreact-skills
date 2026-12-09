@@ -1,0 +1,343 @@
+@import 'tailwindcss';
+
+/* Subset at build time to the letters the wordmark and headings use (scripts/build.ts). */
+@font-face {
+  font-family: 'Anybody';
+  src: url('fonts/anybody.woff2') format('woff2');
+  font-weight: 600 900;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+/*
+ * Two inks. Blue is everything calm: text, rules, controls. Hot marks an overreaction and nothing
+ * else: the wordmark's letter under the pointer and the squiggles under code that does too much.
+ * Dark mode swaps ink and paper instead of going black. Contrast is tested in scripts/tokens.test.ts.
+ */
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --well: #eef0fb;
+  --ink: #1c2fc2;
+  --muted: #5562c9;
+  --hot: #f03a12;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0d1a75;
+    --well: #17288f;
+    --ink: #f1f3ff;
+    --muted: #b4bcf2;
+    --hot: #ff5a2e;
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-well: var(--well);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-hot: var(--hot);
+
+  --font-*: initial;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Anybody', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  /* One scale, ratio 1.333. */
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.333rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.777rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2.369rem;
+  --text-2xl--line-height: 1.12;
+  --text-3xl: 3.157rem;
+  --text-3xl--line-height: 1.06;
+}
+
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  a {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.22em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 0.16em;
+  }
+}
+
+/*
+ * The wordmark. Calm at rest. The letter under the pointer overreacts: it grows, turns hot, and a
+ * hatched shadow, the kind a pen draws, pops out behind it, while the letters on either side
+ * lean away and grow a little too. It stays that way until the pointer moves on.
+ * The box is sized in em, so nothing below moves while the font loads, and only transforms,
+ * colour and opacity change, so nothing around a growing letter shifts.
+ */
+.wordmark-stage {
+  overflow: hidden;
+  overflow: clip;
+  padding-bottom: 1.25rem;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-size: clamp(3.25rem, 14vw, 11rem);
+  line-height: 1;
+  height: 1em;
+  white-space: nowrap;
+}
+
+.wordmark a {
+  display: inline-block;
+  text-decoration-line: none;
+  outline-offset: 0.04em;
+}
+
+.wordmark-letter {
+  position: relative;
+  display: inline-block;
+  /* Its own stacking context, so the shadow sits behind this letter and in front of the page. */
+  isolation: isolate;
+  transform-origin: 50% 86%;
+}
+
+/* The drawn shadow: the same letter again, filled with pen hatching instead of ink. */
+.wordmark-letter::before {
+  content: attr(data-letter);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: transparent;
+  background-image: repeating-linear-gradient(-45deg, var(--ink) 0 0.02em, transparent 0.02em 0.05em);
+  -webkit-background-clip: text;
+  background-clip: text;
+  opacity: 0;
+}
+
+/* A keyboard can't point at one letter, so focus lights the whole word. */
+.wordmark-letter:hover,
+.wordmark a:focus-visible .wordmark-letter {
+  color: var(--hot);
+}
+
+.wordmark-letter:hover::before,
+.wordmark a:focus-visible .wordmark-letter::before {
+  opacity: 1;
+  transform: translate(0.07em, 0.055em);
+}
+
+/* The wordmark as a way home, on pages that have their own title. */
+.wordmark-small {
+  font-size: 2.369rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-letter {
+    transition:
+      transform 280ms cubic-bezier(0.3, 1.35, 0.5, 1),
+      color 160ms ease-out;
+  }
+
+  .wordmark-letter::before {
+    transition:
+      transform 280ms cubic-bezier(0.3, 1.35, 0.5, 1),
+      opacity 160ms ease-out;
+  }
+
+  /*
+   * The letter under the pointer grows, above its neighbours, and stays grown until the pointer
+   * leaves. It is a transition, not a keyframe animation, so it eases both ways: Chrome snaps a
+   * property back, instead of easing it, when a keyframe animation on it is removed.
+   */
+  .wordmark-letter:hover {
+    z-index: 1;
+    transform: scale(1.32) rotate(-2.5deg);
+  }
+
+  /* The letters on either side lean out of its way and grow a little, like a wave passing. */
+  .wordmark-letter:hover + .wordmark-letter {
+    transform: translateX(0.05em) scale(1.1);
+  }
+
+  .wordmark-letter:has(+ .wordmark-letter:hover) {
+    transform: translateX(-0.05em) scale(1.1);
+  }
+
+  /*
+   * Parallax, lightly: the wordmark moves a little slower than the page, so the content seems to
+   * rise past it. The scroll position drives a transform on the compositor: no script, no scroll
+   * listeners, no layout. Browsers without scroll-driven animations scroll the wordmark with the
+   * page, and so does anyone who asks for reduced motion.
+   */
+  @supports (animation-timeline: scroll()) {
+    .wordmark-layer {
+      animation: recede linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100vh;
+      will-change: transform;
+    }
+
+    @keyframes recede {
+      to {
+        transform: translate3d(0, 22vh, 0);
+      }
+    }
+  }
+}
+
+/* Package-manager picker: native radios choose which command shows. No script involved. */
+@supports selector(:has(*)) {
+  .install [data-copy-source] {
+    display: none;
+  }
+
+  .install:has(input[value='npm']:checked) [data-copy-source='npm'],
+  .install:has(input[value='pnpm']:checked) [data-copy-source='pnpm'],
+  .install:has(input[value='yarn']:checked) [data-copy-source='yarn'],
+  .install:has(input[value='bun']:checked) [data-copy-source='bun'] {
+    display: block;
+  }
+}
+
+/* The squiggle an editor draws under a problem, here under code that overreacts. */
+.squiggle {
+  background: none;
+  color: inherit;
+  text-decoration: underline wavy var(--hot);
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.32em;
+}
+
+/*
+ * Long-form Markdown (the guidelines page). The content arrives as plain elements, so it is
+ * styled from its container instead of with classes on each element.
+ */
+@layer components {
+  .document {
+    max-width: 46rem;
+    text-wrap: pretty;
+    /* A run of code with no spaces breaks instead of pushing a small screen wider. */
+    overflow-wrap: break-word;
+  }
+
+  .document :is(h1, h2, h3, h4) {
+    text-wrap: balance;
+    scroll-margin-top: 1.5rem;
+  }
+
+  .document h1 {
+    @apply font-display text-xl font-extrabold sm:text-2xl;
+  }
+
+  .document h2 {
+    @apply mt-16 border-t-[3px] border-ink pt-6 text-xl font-bold;
+  }
+
+  .document h3 {
+    @apply mt-10 text-lg font-semibold;
+  }
+
+  .document h4 {
+    @apply mt-6 font-semibold;
+  }
+
+  .document :is(p, ul, ol, pre, table, blockquote) {
+    @apply mt-4;
+  }
+
+  .document h1 + p {
+    @apply mt-6 text-lg leading-[1.5];
+  }
+
+  .document ul {
+    @apply list-disc pl-5;
+  }
+
+  .document ol {
+    @apply list-decimal pl-6;
+  }
+
+  .document li + li {
+    @apply mt-1.5;
+  }
+
+  .document li > :is(ul, ol) {
+    @apply mt-1.5;
+  }
+
+  .document li::marker {
+    color: var(--muted);
+  }
+
+  .document strong {
+    font-weight: 650;
+  }
+
+  .document code {
+    @apply rounded-sm bg-well px-1 py-0.5 font-mono;
+    font-size: 0.875em;
+  }
+
+  .document pre {
+    @apply rounded-md bg-well px-5 py-4 text-sm leading-[1.65] break-words whitespace-pre-wrap;
+  }
+
+  .document pre code {
+    @apply bg-transparent p-0;
+    font-size: inherit;
+  }
+
+  .document table {
+    @apply w-full border-collapse text-left;
+  }
+
+  .document th {
+    @apply border-b-[3px] border-ink py-2 pr-4 font-semibold;
+  }
+
+  .document td {
+    @apply border-b border-well py-2.5 pr-4 align-top;
+  }
+
+  /* Long identifiers in a cell may break anywhere, so a table never pushes a small screen wider. */
+  .document :is(th, td) {
+    overflow-wrap: anywhere;
+  }
+
+  .document blockquote {
+    @apply border-l-[3px] border-ink pl-4;
+  }
+
+  /* Each section already opens with a rule. */
+  .document hr {
+    display: none;
+  }
+}

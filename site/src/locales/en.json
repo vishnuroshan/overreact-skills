@@ -1,0 +1,112 @@
+{
+  "brand": "Overreact",
+  "meta": {
+    "title": "Overreact: React judgement for coding agents",
+    "description": "Agent skills for Claude Code, Codex, Gemini CLI and Antigravity that keep your coding agent's React and TypeScript plain, readable and hard to break."
+  },
+  "copy": {
+    "label": "Copy",
+    "copied": "Copied",
+    "failed": "Select the text to copy it"
+  },
+  "hero": {
+    "tagline": "Good React judgement, for coding agents that tend to overreact.",
+    "outcomes": "Less code. Fewer surprises. Easier to change.",
+    "description": "Overreact is a set of skills for Claude Code, Codex, Gemini CLI and Antigravity, drawn from nine years of building with React, that keeps your agent's code plain, readable and hard to break."
+  },
+  "install": {
+    "heading": "Install",
+    "picker": "Package manager",
+    "note": "Installs every skill into the current project. Run it again to update.",
+    "plugin": "Using Claude Code? Install the plugin instead, and it keeps itself up to date:",
+    "copyCommand": "Copy the install command",
+    "copyInstead": "Rather not install anything? <skills>Open any skill below</skills> and copy its text."
+  },
+  "skills": {
+    "heading": "What your agent learns",
+    "intro": "Eight skills. Each one is short, says why its rules matter, and leaves to your linter and tsconfig what a tool already checks. Your project's own CLAUDE.md always wins.",
+    "model": {
+      "heading": "Loads when the work calls for it",
+      "description": "The agent reads these on its own while it writes the code they cover."
+    },
+    "user": {
+      "heading": "Runs when you ask",
+      "description": "You call these by name. They stay out of the agent's context until you do."
+    },
+    "summaries": {
+      "react-components": "Components, hooks and effects, where state lives, feature structure, and when shared code earns its place.",
+      "typescript-modeling": "Discriminated unions, API types kept apart from domain types, narrowing instead of assertions, and promises nobody forgets.",
+      "nextjs-boundaries": "Server Components by default, 'use client' at the leaves, and what is allowed to cross to the browser.",
+      "frontend-data": "Fetch helpers, TanStack Query, Zod at the boundaries, forms, env vars, and safe URLs and redirects.",
+      "accessible-ui": "Semantic HTML, labels, keyboard support, contrast, and every string through translation from the first commit.",
+      "frontend-testing": "Tests through the interface the user sees, queries by role, and the network mocked at its boundary.",
+      "react-review": "Reviews a diff against your project's standards and the skills, after running your lint, types and tests.",
+      "setup-react-project": "Sets up tsconfig, ESLint, Prettier, React Compiler, Vitest and a bundle budget. Asks before installing anything."
+    },
+    "reading": "Open any skill to read its full text, or to copy it into your own rules file without installing anything. Its examples and reference files sit beside it in its folder on GitHub.",
+    "source": {
+      "open": "Read the full skill<hidden>: {{name}}</hidden>",
+      "region": "Full text of the {{name}} skill",
+      "copy": "Copy the {{name}} skill"
+    }
+  },
+  "example": {
+    "heading": "One rule, before and after",
+    "intro": "From frontend-data: check data once, where it enters the app, give it a type, and let the rest of the code trust that type.",
+    "before": "What agents often write",
+    "after": "What Overreact asks for",
+    "outcome": "The type says the name is there. If the data can be wrong, it is checked once, where it comes in.",
+    "flagged": "Underlined: guards against things the type already rules out, and a catch that would hide the bug if one ever happened."
+  },
+  "guidelines": {
+    "heading": "The full guidelines",
+    "intro_one": "The skills are the short form, sized for an agent's context. The long form is one document for people: {{count}} section, every rule with its reasoning and most with an example. It is where the skills came from, and it reads fine without an agent.",
+    "intro_other": "The skills are the short form, sized for an agent's context. The long form is one document for people: {{count}} sections, every rule with its reasoning and most with an example. It is where the skills came from, and it reads fine without an agent.",
+    "read": "Read the guidelines",
+    "sections": "Guideline sections",
+    "source": "Read this as Markdown on GitHub",
+    "description": "React and TypeScript guidelines for code that is clean, easy to maintain, readable and less prone to errors: every rule with its reasoning, and most with an example."
+  },
+  "platforms": {
+    "heading": "Works in your agent",
+    "intro": "The skills follow the open <format>Agent Skills</format> format, so any agent that reads SKILL.md can use them.",
+    "claude": "Plugin, or the npx installer",
+    "codex": "Plugin, or the npx installer",
+    "gemini": "Extension, or the npx installer",
+    "antigravity": "The npx installer",
+    "more": "<docs>Every install option</docs> is in the README."
+  },
+  "about": {
+    "heading": "Why these rules",
+    "experience": "I've built for the web for nine years, most of them in React. Every rule here is my own opinion, formed on real projects, in code reviews and through handovers.",
+    "testing": "I tested these rules rigorously and used them in my own work for almost a year before publishing them.",
+    "judgement": "Everything a linter already checks is left out. What's left is the judgement a tool can't make for you.",
+    "claude": "The package was built with Claude. This page was built by a coding agent following the skills.",
+    "signature": "Vishnu Roshan"
+  },
+  "contribute": {
+    "heading": "Contributions welcome",
+    "intro": "These rules are opinions, and opinions get sharper when someone pushes back. Issues and pull requests are welcome.",
+    "ways": {
+      "challenge": {
+        "title": "Challenge a rule",
+        "description": "Hit a case where a rule gives the wrong answer? Open an issue and show the code."
+      },
+      "propose": {
+        "title": "Propose a rule or an example",
+        "description": "Something your agent keeps getting wrong that no skill covers yet."
+      },
+      "fix": {
+        "title": "Fix something",
+        "description": "A typo, a stale link, a template that broke with a new release."
+      }
+    },
+    "actions": "<issue>Open an issue</issue>, or read <guide>CONTRIBUTING.md</guide> for how the repo is organised and the checks every change passes."
+  },
+  "footer": {
+    "github": "Source on GitHub",
+    "npm": "Package on npm",
+    "license": "MIT License",
+    "author": "vishnuroshan.com"
+  }
+}

@@ -6,6 +6,8 @@ Agent skills for React and TypeScript code that is clean, easy to maintain, read
 
 Each skill is short, says why its rules matter, and leaves to your linter and `tsconfig` what tools already check. Your project's own `CLAUDE.md` always wins over the skills.
 
+The skills are the short form, sized for an agent's context. The long form, for people, is [GUIDELINES.md](GUIDELINES.md): every rule with its reasoning, and most with an example.
+
 ## Quick start
 
 ```bash
